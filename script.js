@@ -218,4 +218,56 @@ document.addEventListener('click',async ev=>{
  if(a==='payfee')paying={type:'fee',id:o.id,title:o.shop+': '+L('Комісія ','Commission ')+fee(o.price)+L(' грн',' UAH')};
  if(a==='feature'){const [type,gid]=id.split(':');paying={type,id:+gid,title:type==='top'?L('Топ на місяць, 170 грн','Top for a month, 170 UAH'):L('Бот-агент на місяць, 120 грн','Bot agent for a month, 120 UAH')};scrollTo(0,0)}
  if(a==='reject'&&isAdmin){const p=db.pays.splice(+id,1)[0],y=p&&db.orders.find(x=>x.id===p.id);if(y&&y.st==='check')y.st='wait';say(L('Оплату відхилено. Послугу не увімкнено.','Payment rejected. Nothing was activated.'))}
- if(a==='paid'){const payer=paying.type==='fee'?'':v('payer');if(paying.type!=='fee'&&payer.split(/\s+/).length<2)return fail(L('Введіть ПІБ платника.','Enter the payer’s full name.'));if((db.pays||[]).some(p=>p.type===paying.type&&p.id===paying.id))return fail(L('Ця оплата вже пер
+ if(a==='paid'){const payer=paying.type==='fee'?'':v('payer');if(paying.type!=='fee'&&payer.split(/\s+/).length<2)return fail(L('Введіть ПІБ платника.','Enter the payer’s full name.'));if((db.pays||[]).some(p=>p.type===paying.type&&p.id===paying.id))return fail(L('Ця оплата вже перевіряється.','This payment is already being checked.'));paying.payer=payer;const y0=db.orders.find(x=>x.id===paying.id),sum=paying.type==='fee'?fee(y0.price):PRICE[paying.type];tg(paying.type,sum);(db.pays=db.pays||[]).push(paying);const y=db.orders.find(x=>x.id===paying.id);if(paying.type==='fee'&&y)y.st='check';paying=null;say(L('Заявку створено. Чекайте на перевірку.','Request created. Waiting for review.'))}
+ if(a==='approve'&&isAdmin){const p=db.pays.splice(+id,1)[0];if(p)apply(p)}
+ if(a==='testpay'&&TEST){apply(paying);paying=null;say(L('Тест: гроші не списано.','Test: no money charged.'))}
+ if(a==='confirm'){const p=paying,w=window.open('','_blank');
+  try{const j=await(await fetch(API_URL+'/pay',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:p.type,id:p.id})})).json();
+   w.location=j.url;(db.pays=db.pays||[]).push({...p,pid:j.id});const y=db.orders.find(x=>x.id===p.id);if(p.type==='fee'&&y)y.st='check';paying=null;checkPays()}
+  catch(e){w&&w.close();return fail(L('Сервер оплати недоступний.','Payment server unavailable.'))}}
+ if(a==='refund')o.refund='done';
+ if(a==='expire')o.st='dead';
+ if(a==='sent'){const t=v('t'+id).replace(/\s/g,'');
+  if(!/^\d{14}$/.test(t))return fail(L('Введіть 14 цифр ТТН.','Enter the 14-digit waybill.'));
+  if(db.orders.some(x=>x!==o&&x.ttn===t))return fail(L('Ця ТТН вже використана.','This waybill is already used.'));
+  try{const d=await npStatus(t,o.tel||'');
+   if(['2','3'].includes(String(d.StatusCode)))return fail(L('ТТН не знайдено.','Waybill not found.'));
+   if(d.CityRecipient&&!o.city.toLowerCase().includes(d.CityRecipient.toLowerCase()))return fail(L('ТТН веде в інше місто.','Waybill goes to another city.'));
+   o.statusText=d.Status+(d.CityRecipient?'':L(' (місто не перевірено)',' (city not verified)'));o.test=false}
+  catch(e){if(!TEST)return fail(L('Нова пошта недоступна. Спробуйте пізніше.','Nova Poshta unavailable. Try later.'));o.test=true;o.statusText=L('Тест: ТТН не перевірена.','Test: waybill not verified.')}
+  o.ttn=t;o.st='sent'}
+ if(a==='mod')g.hidden=!g.hidden;
+ if(a==='chat'){const [gid,as]=id.split(':');chat={good:+gid,as};buying=paying=null;scrollTo(0,0)}
+ if(a==='ph'){const [i,k]=id.split(':');if(k==='left'){if(+i)draft.img.splice(i-1,0,...draft.img.splice(+i,1))}else draft[k].splice(+i,1);$('photos').innerHTML=photos();return}
+ if(a==='quick'){$('text').value=b.textContent;document.querySelector('[data-a=send]').click();return}
+ if(a==='copy'){try{await navigator.clipboard.writeText(CARD.replace(/\s/g,''));say(L('Номер картки скопійовано ✅','Card number copied ✅'))}catch(e){const r=document.createRange();r.selectNodeContents(b);getSelection().removeAllRanges();getSelection().addRange(r);say(L('Номер виділено, натисніть Ctrl+C.','Selected, press Ctrl+C.'))}return}
+ if(a==='send'){const t=v('text'),x=db.goods.find(x=>x.id===chat.good);if(!t)return;
+  if(isPrivate(t))return fail(L('Заборонено надсилати телефони, ПІБ, адреси, реквізити та посилання. Для доставки є форма замовлення.','Phones, names, addresses, payment details and links are not allowed. Use the order form.'));
+  const m=db.chats[chat.good]=db.chats[chat.good]||[];m.push({who:chat.as,text:t});
+  if(chat.as==='buyer'&&x.bot){let r=botAnswer(x,t);
+   if(BOT_URL)try{r=(await(await fetch(BOT_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:t,item:{name:x.name,desc:x.desc,price:x.price,sizes:x.sizes,label:x.onlabel}})})).json()).answer||r;if(isPrivate(r))r=L('Цю інформацію я не надаю.','I can’t share that.')}catch(e){}
+   m.push({who:'bot',text:r})}}
+ if(a==='review'){if(!v('r'+id))return fail(L('Напишіть відгук.','Write a review.'));o.review=v('r'+id);o.stars=+v('s'+id)}
+ render();save();
+});
+$('view').innerHTML='<div class="load"></div>';
+load().then(()=>{render();track();if(API_URL)checkPays()});
+setInterval(()=>{
+ document.querySelectorAll('[data-until]').forEach(e=>e.textContent=timeLeft(+e.dataset.until));
+ db.goods.filter(g=>g.shop===db.shop&&g.until<Date.now()&&!g.warned).forEach(g=>{g.warned=true;say(L('Топ закінчився: ','Top ended: ')+g.name);save()});
+ if(API_URL)checkPays();
+},3e4);
+setInterval(()=>{if(db.orders.some(o=>o.st==='sent')&&!document.activeElement.matches('input,textarea'))track()},6e5);
+// Вхід в адмінку: 5 разів натиснути на назву Tintl
+document.querySelector('h1').addEventListener('click',()=>{if(++taps<5)return;taps=0;ask=true;chat=buying=paying=null;render()});
+// Перегляд фото на весь екран
+const box=document.createElement('div');box.id='box';box.hidden=true;
+box.innerHTML='<img alt=""><div><button data-b="-1">←</button><span></span><button data-b="1">→</button><button data-b="0">✕</button></div>';
+document.body.append(box);
+let pics=[],at=0,x0=0;
+const show=n=>{at=(n+pics.length)%pics.length;const i=box.querySelector('img');i.src=pics[at];i.style.animation='none';void i.offsetWidth;i.style.animation='';box.querySelector('span').textContent=(at+1)+' / '+pics.length;box.hidden=false};
+document.addEventListener('click',e=>{const i=e.target.closest('.card>img,.card>.strip img');if(!i)return;pics=[...i.closest('.card').querySelectorAll(':scope>img,:scope>.strip img')].map(x=>x.src);show(pics.indexOf(i.src))});
+box.addEventListener('click',e=>{const d=e.target.dataset.b;if(d==='0'||e.target===box)box.hidden=true;else if(d)show(at+ +d)});
+box.addEventListener('touchstart',e=>x0=e.touches[0].clientX,{passive:true});
+box.addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-x0;if(Math.abs(d)>50)show(at+(d<0?1:-1))});
+document.addEventListener('keydown',e=>{if(box.hidden)return;if(e.key==='Escape')box.hidden=true;if(e.key==='ArrowLeft')show(at-1);if(e.key==='ArrowRight')show(at+1)});
