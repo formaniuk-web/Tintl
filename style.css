@@ -1,0 +1,54 @@
+:root{color-scheme:light;--bg:#e9f4ff;--card:#fff;--ink:#14214a;--mut:#4d5a85;--line:#c3d6f5;--a:#6b2bd9;--b:#d6246e;--top:#ffc928;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#120d2e;--card:#211a4a;--ink:#f1eeff;--mut:#b8b0e0;--line:#43388a}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#120d2e;--card:#211a4a;--ink:#f1eeff;--mut:#b8b0e0;--line:#43388a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:14px}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-radius:18px;color:#fff;background:linear-gradient(110deg,var(--a),var(--b))}
+h1{margin:0;font-size:2rem}
+button,input,select,textarea{font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:12px;padding:9px}
+input,select,textarea{width:100%;margin:4px 0}
+button{cursor:pointer;transition:transform .12s}
+button:active{transform:scale(.92)}
+.main,nav .on{color:#fff;border-color:transparent;background:linear-gradient(110deg,var(--a),var(--b))}
+nav{display:flex;gap:6px;margin:12px 0}
+nav button{flex:1;padding:8px 2px;font-size:.9rem}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px;margin:12px 0;animation:in .3s}
+.top{border-color:var(--top);box-shadow:0 0 18px #ffc92866}
+.tag{background:var(--top);color:#2b1d00;border-radius:8px;padding:1px 8px;font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+img{max-width:100%;border-radius:12px;display:block}
+small{color:var(--mut)}
+#msg:not(:empty){background:var(--top);color:#2b1d00;border-radius:12px;padding:10px;animation:in .3s}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+body::before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;background:radial-gradient(circle at 20% 25%,#6b2bd944,transparent 40%),radial-gradient(circle at 80% 70%,#d6246e33,transparent 40%);animation:drift 14s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(6%,-5%)}}
+h1{animation:logo 1s ease both}@keyframes logo{from{opacity:0;letter-spacing:.5em}}
+.fade{animation:in .35s}
+button:hover{filter:brightness(1.1);box-shadow:0 4px 14px #6b2bd944}
+nav{overflow-x:auto}nav button{flex:1 0 auto}
+.card>img{width:100%;height:160px;object-fit:cover}
+.strip{display:flex;gap:6px;overflow-x:auto;margin-top:6px}
+.strip img{width:56px;height:56px;object-fit:cover;flex:none}
+.ph{flex:none;text-align:center}.ph button{padding:2px 8px}
+.m{background:var(--bg);border-radius:12px;padding:8px 12px;margin:6px 0;width:fit-content;max-width:85%;overflow-wrap:anywhere}
+.m.me{margin-left:auto;background:var(--a);color:#fff}
+.calc{border:2px dashed var(--a);border-radius:12px;padding:10px;margin:6px 0}
+.load{width:34px;height:34px;margin:30px auto;border:4px solid var(--line);border-top-color:var(--b);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.logo{width:72px;height:72px;object-fit:cover;border-radius:50%}
+.pop{animation:pop .4s}@keyframes pop{50%{transform:scale(1.6)}}
+.m,.strip img{animation:in .25s}
+#msg:not(:empty){animation:pop .4s}
+.card>img,.card>.strip img{cursor:zoom-in;transition:transform .25s}
+.card>img:hover,.card>.strip img:hover{transform:scale(1.04)}
+.card{transition:transform .25s,box-shadow .25s}.card:hover{transform:translateY(-4px);box-shadow:0 10px 24px #6b2bd955}
+.card:nth-child(2){animation-delay:.08s}.card:nth-child(3){animation-delay:.16s}
+header{background-size:200% 100%;animation:shine 5s ease-in-out infinite alternate}@keyframes shine{to{background-position:100% 0}}
+.cardnum{display:block;width:100%;margin:8px 0;font:700 1.35rem monospace;border:3px dashed var(--top);user-select:all;animation:glow 1.4s ease-in-out infinite alternate}
+@keyframes glow{to{box-shadow:0 0 18px var(--top)}}
+.no{background:#c62828;color:#fff;border-color:#c62828}
+#box{position:fixed;inset:0;z-index:20;background:#000e;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#fff;animation:in .25s}
+#box[hidden]{display:none}#box img{max-width:94%;max-height:78%;animation:zoom .25s}#box div{display:flex;gap:10px;align-items:center}
+@keyframes zoom{from{opacity:0;transform:scale(.85)}}
